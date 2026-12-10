@@ -1,11 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import logo from '../assets/bankunited-logo.jpg'
+import { login, logout } from '../auth.js'
 import './Login.css'
 
-function Login({ onSignIn, onSsoSignIn }) {
+function Login() {
+  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+
+  // The login page always asks for credentials: reaching it ends any session.
+  useEffect(() => {
+    logout()
+  }, [])
 
   const handleSubmit = (event) => {
     event.preventDefault()
@@ -14,7 +22,18 @@ function Login({ onSignIn, onSsoSignIn }) {
       return
     }
     setError('')
-    onSignIn?.({ username: username.trim(), password })
+
+    if (login(username.trim(), password)) {
+      navigate('/dashboard', { replace: true })
+    } else {
+      setPassword('')
+      setError('Invalid credentials. Please check your username and password.')
+    }
+  }
+
+  const handleSsoSignIn = () => {
+    // TODO: redirect to the SSO provider
+    console.log('SSO sign in requested')
   }
 
   return (
@@ -34,7 +53,12 @@ function Login({ onSignIn, onSsoSignIn }) {
           </div>
         </header>
 
-        <form className="login__form" onSubmit={handleSubmit} noValidate>
+        <form
+          className="login__form"
+          onSubmit={handleSubmit}
+          noValidate
+          autoComplete="off"
+        >
           <div className="login__fields">
             <div className="login__field">
               <label className="login__label" htmlFor="username">
@@ -46,7 +70,7 @@ function Login({ onSignIn, onSsoSignIn }) {
                 type="text"
                 className="login__input"
                 placeholder="Enter your username"
-                autoComplete="username"
+                autoComplete="off"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 aria-invalid={Boolean(error) && !username.trim()}
@@ -63,7 +87,7 @@ function Login({ onSignIn, onSsoSignIn }) {
                 type="password"
                 className="login__input"
                 placeholder="Enter your password"
-                autoComplete="current-password"
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 aria-invalid={Boolean(error) && !password}
@@ -91,7 +115,7 @@ function Login({ onSignIn, onSsoSignIn }) {
             <button
               type="button"
               className="login__button login__button--secondary"
-              onClick={() => onSsoSignIn?.()}
+              onClick={handleSsoSignIn}
             >
               Sign in with SSO
             </button>

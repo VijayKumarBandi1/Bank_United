@@ -1,17 +1,29 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login.jsx'
+import Dashboard from './pages/Dashboard.jsx'
+import { getCurrentUser } from './auth.js'
+
+function ProtectedRoute({ children }) {
+  return getCurrentUser() ? children : <Navigate to="/" replace />
+}
 
 function App() {
-  const handleSignIn = ({ username }) => {
-    // TODO: connect to the authentication API
-    console.log('Sign in requested for', username)
-  }
-
-  const handleSsoSignIn = () => {
-    // TODO: redirect to the SSO provider
-    console.log('SSO sign in requested')
-  }
-
-  return <Login onSignIn={handleSignIn} onSsoSignIn={handleSsoSignIn} />
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
 }
 
 export default App

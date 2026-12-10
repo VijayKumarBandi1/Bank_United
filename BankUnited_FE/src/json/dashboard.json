@@ -1,0 +1,16 @@
+{
+  "employee": {
+    "name": "John Smith",
+    "department": "Retail Banking",
+    "role": "Business Analyst"
+  },
+  "summary": {
+    "totalTasks": 24,
+    "pendingRequests": 5
+  },
+  "recentActivity": [
+    { "id": 1, "type": "success", "text": "Logged in successfully" },
+    { "id": 2, "type": "profile", "text": "Profile viewed" },
+    { "id": 3, "type": "clock", "text": "Last access: 07-Dec-2026" }
+  ]
+}
