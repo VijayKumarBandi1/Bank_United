@@ -1,0 +1,348 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  /* Fixed to the viewport: header and sidebar stay put, only main scrolls. */
+  height: 100svh;
+  overflow: hidden;
+  background: #f4f8fb;
+}
+
+/* Top bar */
+.app__topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 76px;
+  padding: 0 24px;
+  background: var(--color-bg);
+  border-bottom: 1px solid #dfe8ef;
+}
+
+.app__brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.app__logo {
+  display: block;
+  width: 66px;
+  height: 43.58px;
+  object-fit: contain;
+}
+
+.app__brand-divider {
+  width: 1px;
+  height: 24px;
+  background: #dfe8ef;
+}
+
+.app__brand-name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #455e71;
+  white-space: nowrap;
+}
+
+.app__account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.app__icon-button,
+.app__profile-menu {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  border: 1px solid #dfe8ef;
+  border-radius: 9px;
+  background: var(--color-bg);
+  cursor: pointer;
+}
+
+.app__icon-button {
+  justify-content: center;
+  width: 42px;
+  padding: 0;
+}
+
+.app__profile-menu {
+  gap: 9px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-text-heading);
+  white-space: nowrap;
+}
+
+.app__icon-button:hover,
+.app__profile-menu:hover {
+  background: #f1f7fb;
+}
+
+.app__icon-button:focus-visible,
+.app__profile-menu:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 147, 208, 0.35);
+}
+
+.app__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e6f3fb;
+}
+
+/* Body: sidebar + main */
+.app__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.app__sidebar {
+  flex: 0 0 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 16px;
+  background: var(--color-bg);
+  border-right: 1px solid #dfe8ef;
+}
+
+.app__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app__nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #455e71;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.app__nav-item img {
+  flex-shrink: 0;
+}
+
+.app__nav-item:hover {
+  background: #f1f7fb;
+}
+
+.app__nav-item.is-active {
+  background: #e6f3fb;
+  color: #12638c;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.app__nav-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 147, 208, 0.35);
+}
+
+.app__session {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dfe8ef;
+}
+
+.app__main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px 32px;
+}
+
+/* Page heading */
+.app__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app__heading h1 {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 46px;
+  letter-spacing: -1.5px;
+  color: var(--color-text-heading);
+}
+
+.app__heading p {
+  font-size: 15px;
+  line-height: 24px;
+  color: #455e71;
+}
+
+.app__status {
+  padding: 20px;
+  border: 1px solid #dfe8ef;
+  border-radius: 12px;
+  background: var(--color-bg);
+  font-size: 15px;
+  line-height: 24px;
+  color: #455e71;
+}
+
+.app__status--error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--color-error);
+}
+
+.app__retry {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  color: var(--color-link);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app__retry:hover {
+  background: rgba(27, 147, 208, 0.06);
+}
+
+/* Keep cards at their natural height inside the scrolling column. */
+.app__main > * {
+  flex-shrink: 0;
+}
+
+/* Shared card and buttons */
+.app__card {
+  padding: 20px 24px 16px;
+  border: 1px solid #dfe8ef;
+  border-radius: 12px;
+  background: var(--color-bg);
+}
+
+.app__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app__button--primary {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.app__button--primary:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.app__button--secondary {
+  background: var(--color-bg);
+  color: var(--color-link);
+}
+
+.app__button--secondary:hover {
+  background: rgba(27, 147, 208, 0.06);
+}
+
+.app__button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.app__button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 147, 208, 0.35);
+}
+
+@media (max-width: 768px) {
+  /* On small screens the whole page scrolls as usual. */
+  .app {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .app__main {
+    overflow-y: visible;
+  }
+
+  .app__body {
+    flex-direction: column;
+  }
+
+  .app__sidebar {
+    flex-basis: auto;
+    flex-direction: row;
+    gap: 6px;
+    padding: 12px 16px;
+    border-right: none;
+    border-bottom: 1px solid #dfe8ef;
+  }
+
+  .app__nav {
+    flex-direction: row;
+  }
+
+  .app__session {
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .app__nav-item {
+    width: auto;
+  }
+
+  .app__topbar,
+  .app__main {
+    padding-inline: 16px;
+  }
+
+  .app__brand-divider,
+  .app__brand-name {
+    display: none;
+  }
+}

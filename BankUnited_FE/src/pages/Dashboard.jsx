@@ -1,21 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import logo from '../assets/dashboard/header-logo.png'
-import notificationsIcon from '../assets/dashboard/header-notifications.svg'
-import accountIcon from '../assets/dashboard/header-profile.svg'
-import chevronIcon from '../assets/dashboard/header-chevron.svg'
-import navDashboardIcon from '../assets/dashboard/nav-dashboard.svg'
-import navProfileIcon from '../assets/dashboard/nav-profile.svg'
-import navLogoutIcon from '../assets/dashboard/nav-logout.svg'
+import { useOutletContext } from 'react-router-dom'
 import brandArcs from '../assets/dashboard/brand-arcs.svg'
 import tasksIcon from '../assets/dashboard/tasks.svg'
 import pendingIcon from '../assets/dashboard/pending.svg'
 import successIcon from '../assets/dashboard/activity-success.svg'
 import profileIcon from '../assets/dashboard/activity-profile.svg'
 import clockIcon from '../assets/dashboard/activity-clock.svg'
-import ConfirmModal from '../components/ConfirmModal.jsx'
 import { apiRequest, SessionExpiredError } from '../api.js'
-import { getSession, logout } from '../auth.js'
 import './Dashboard.css'
 
 // Activities carry no type, so the icon is picked from the description.
@@ -119,23 +110,10 @@ function DashboardContent({ data }) {
 }
 
 function Dashboard() {
-  const navigate = useNavigate()
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
-
-  const [session] = useState(getSession)
+  const { endExpiredSession } = useOutletContext()
   const [data, setData] = useState(null)
   const [status, setStatus] = useState('loading')
   const [loadError, setLoadError] = useState('')
-
-  const cancelLogout = useCallback(() => setShowLogoutConfirm(false), [])
-
-  const endExpiredSession = useCallback(() => {
-    logout()
-    navigate('/', {
-      replace: true,
-      state: { message: new SessionExpiredError().message },
-    })
-  }, [navigate])
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -160,102 +138,28 @@ function Dashboard() {
     loadDashboard()
   }
 
-  // Sign out when the access token runs out, even if the page sits idle.
-  useEffect(() => {
-    if (!session) return undefined
-    const timer = setTimeout(endExpiredSession, Math.max(session.expiresAt - Date.now(), 0))
-    return () => clearTimeout(timer)
-  }, [session, endExpiredSession])
-
-  const confirmLogout = () => {
-    logout()
-    navigate('/', { replace: true })
-  }
-
   return (
-    <div className="dashboard">
-      <header className="dashboard__topbar">
-        <div className="dashboard__brand">
-          <img src={logo} alt="BankUnited" className="dashboard__logo" width="66" height="44" />
-          <span className="dashboard__brand-divider" aria-hidden="true" />
-          <span className="dashboard__brand-name">Employee portal</span>
-        </div>
-
-        <div className="dashboard__account">
-          {/* TODO: open the notifications panel */}
-          <button type="button" className="dashboard__icon-button" aria-label="Notifications">
-            <img src={notificationsIcon} alt="" width="20" height="20" />
-          </button>
-          {/* TODO: open the account menu */}
-          <button type="button" className="dashboard__profile-menu" aria-haspopup="menu">
-            <span className="dashboard__avatar">
-              <img src={accountIcon} alt="" width="17" height="17" />
-            </span>
-            {data?.employeeName ?? session?.employeeName}
-            <img src={chevronIcon} alt="" width="16" height="16" />
-          </button>
-        </div>
-      </header>
-
-      <div className="dashboard__body">
-        <aside className="dashboard__sidebar">
-          <nav className="dashboard__nav" aria-label="Main">
-            <Link to="/dashboard" className="dashboard__nav-item is-active" aria-current="page">
-              <img src={navDashboardIcon} alt="" width="20" height="20" />
-              Dashboard
-            </Link>
-            {/* TODO: point to the Profile page once it exists */}
-            <button type="button" className="dashboard__nav-item">
-              <img src={navProfileIcon} alt="" width="20" height="20" />
-              Profile
-            </button>
-          </nav>
-
-          <div className="dashboard__session">
-            <button
-              type="button"
-              className="dashboard__nav-item"
-              onClick={() => setShowLogoutConfirm(true)}
-            >
-              <img src={navLogoutIcon} alt="" width="20" height="20" />
-              Logout
-            </button>
-          </div>
-        </aside>
-
-        <main className="dashboard__main">
-          <div className="dashboard__heading">
-            <h1>Dashboard</h1>
-            <p>Your tasks, requests, and recent account activity.</p>
-          </div>
-
-          {status === 'loading' && (
-            <p className="dashboard__status" role="status">
-              Loading your dashboard…
-            </p>
-          )}
-          {status === 'error' && (
-            <div className="dashboard__status dashboard__status--error" role="alert">
-              <p>{loadError}</p>
-              <button type="button" className="dashboard__retry" onClick={retryLoad}>
-                Try again
-              </button>
-            </div>
-          )}
-          {status === 'ready' && <DashboardContent data={data} />}
-        </main>
+    <>
+      <div className="app__heading">
+        <h1>Dashboard</h1>
+        <p>Your tasks, requests, and recent account activity.</p>
       </div>
 
-      {showLogoutConfirm && (
-        <ConfirmModal
-          title="Log out"
-          message="Are you sure you want to logout?"
-          confirmLabel="Log out"
-          onConfirm={confirmLogout}
-          onCancel={cancelLogout}
-        />
+      {status === 'loading' && (
+        <p className="app__status" role="status">
+          Loading your dashboard…
+        </p>
       )}
-    </div>
+      {status === 'error' && (
+        <div className="app__status app__status--error" role="alert">
+          <p>{loadError}</p>
+          <button type="button" className="app__retry" onClick={retryLoad}>
+            Try again
+          </button>
+        </div>
+      )}
+      {status === 'ready' && <DashboardContent data={data} />}
+    </>
   )
 }
 
