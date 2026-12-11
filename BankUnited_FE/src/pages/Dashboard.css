@@ -1,12 +1,15 @@
 .dashboard {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  /* Fixed to the viewport: header and sidebar stay put, only main scrolls. */
+  height: 100svh;
+  overflow: hidden;
   background: #f4f8fb;
 }
 
 /* Top bar */
 .dashboard__topbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -101,12 +104,14 @@
 /* Body: sidebar + main */
 .dashboard__body {
   flex: 1;
+  min-height: 0;
   display: flex;
   align-items: stretch;
 }
 
 .dashboard__sidebar {
   flex: 0 0 220px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -171,6 +176,7 @@
 .dashboard__main {
   flex: 1;
   min-width: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -393,7 +399,58 @@
   background: #eef2f6;
 }
 
+.dashboard__status {
+  padding: 20px;
+  border: 1px solid #dfe8ef;
+  border-radius: 12px;
+  background: var(--color-bg);
+  font-size: 15px;
+  line-height: 24px;
+  color: #455e71;
+}
+
+.dashboard__status--error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--color-error);
+}
+
+.dashboard__retry {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  color: var(--color-link);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard__retry:hover {
+  background: rgba(27, 147, 208, 0.06);
+}
+
+/* Keep cards at their natural height inside the scrolling column. */
+.dashboard__main > * {
+  flex-shrink: 0;
+}
+
 @media (max-width: 768px) {
+  /* On small screens the whole page scrolls as usual. */
+  .dashboard {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .dashboard__main {
+    overflow-y: visible;
+  }
+
   .dashboard__body {
     flex-direction: column;
   }

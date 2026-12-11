@@ -192,3 +192,8 @@
 .login__help-link:hover {
   color: var(--color-text-heading);
 }
+
+.login__button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}

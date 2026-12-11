@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import logo from '../assets/dashboard/header-logo.png'
 import notificationsIcon from '../assets/dashboard/header-notifications.svg'
@@ -14,20 +14,9 @@ import successIcon from '../assets/dashboard/activity-success.svg'
 import profileIcon from '../assets/dashboard/activity-profile.svg'
 import clockIcon from '../assets/dashboard/activity-clock.svg'
 import ConfirmModal from '../components/ConfirmModal.jsx'
-import { logout } from '../auth.js'
-import dashboardData from '../json/dashboard.json'
+import { apiRequest, SessionExpiredError } from '../api.js'
+import { getSession, logout } from '../auth.js'
 import './Dashboard.css'
-
-// Mock data until a backend API exists.
-const {
-  employeeName,
-  department,
-  role,
-  lastLogin,
-  totalTasks,
-  pendingRequests,
-  recentActivities,
-} = dashboardData
 
 // Activities carry no type, so the icon is picked from the description.
 function getActivityType(description) {
@@ -43,11 +32,140 @@ const ACTIVITY_ICONS = {
   clock: clockIcon,
 }
 
+function DashboardContent({ data }) {
+  const {
+    employeeName,
+    department,
+    role,
+    lastLogin,
+    totalTasks,
+    pendingRequests,
+    recentActivities = [],
+  } = data
+
+  return (
+    <>
+      <section className="dashboard__welcome">
+        <img
+          src={brandArcs}
+          alt=""
+          className="dashboard__welcome-arcs"
+          width="310"
+          height="150"
+        />
+        <h2 className="dashboard__welcome-title">Welcome, {employeeName}</h2>
+        <dl className="dashboard__details">
+          <div className="dashboard__detail dashboard__detail--department">
+            <dt>Department</dt>
+            <dd>{department}</dd>
+          </div>
+          <span className="dashboard__details-divider" aria-hidden="true" />
+          <div className="dashboard__detail">
+            <dt>Role</dt>
+            <dd>{role}</dd>
+          </div>
+          <span className="dashboard__details-divider" aria-hidden="true" />
+          <div className="dashboard__detail">
+            <dt>Last login</dt>
+            <dd>{lastLogin}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="dashboard__summary" aria-label="Work summary">
+        <div className="dashboard__stat">
+          <div>
+            <p className="dashboard__stat-label">Total Tasks</p>
+            <p className="dashboard__stat-value">{totalTasks}</p>
+          </div>
+          <span className="dashboard__stat-icon dashboard__stat-icon--tasks">
+            <img src={tasksIcon} alt="" width="23" height="23" />
+          </span>
+        </div>
+        <div className="dashboard__stat">
+          <div>
+            <p className="dashboard__stat-label">Pending Requests</p>
+            <p className="dashboard__stat-value">{pendingRequests}</p>
+          </div>
+          <span className="dashboard__stat-icon dashboard__stat-icon--pending">
+            <img src={pendingIcon} alt="" width="23" height="23" />
+          </span>
+        </div>
+      </section>
+
+      <section className="dashboard__activity">
+        <h2 className="dashboard__activity-title">Recent Activity</h2>
+        <ul className="dashboard__activity-list">
+          {recentActivities.map((activity, index) => {
+            const type = getActivityType(activity.description)
+            return (
+              <li
+                // The API can repeat an entry, so the position is part of the key.
+                key={`${index}-${activity.timestamp}`}
+                className="dashboard__activity-item"
+              >
+                <span className={`dashboard__activity-icon dashboard__activity-icon--${type}`}>
+                  <img src={ACTIVITY_ICONS[type]} alt="" width="16" height="16" />
+                </span>
+                <span className="dashboard__activity-text">{activity.description}</span>
+                <time className="dashboard__activity-time">{activity.timestamp}</time>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    </>
+  )
+}
+
 function Dashboard() {
   const navigate = useNavigate()
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
 
+  const [session] = useState(getSession)
+  const [data, setData] = useState(null)
+  const [status, setStatus] = useState('loading')
+  const [loadError, setLoadError] = useState('')
+
   const cancelLogout = useCallback(() => setShowLogoutConfirm(false), [])
+
+  const endExpiredSession = useCallback(() => {
+    logout()
+    navigate('/', {
+      replace: true,
+      state: { message: new SessionExpiredError().message },
+    })
+  }, [navigate])
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      setData(await apiRequest('/api/v1/dashboard', { auth: true }))
+      setStatus('ready')
+    } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        endExpiredSession()
+        return
+      }
+      setLoadError(err.message)
+      setStatus('error')
+    }
+  }, [endExpiredSession])
+
+  useEffect(() => {
+    loadDashboard()
+  }, [loadDashboard])
+
+  const retryLoad = () => {
+    setStatus('loading')
+    loadDashboard()
+  }
+
+  // Sign out when the access token runs out, even if the page sits idle.
+  useEffect(() => {
+    if (!session) return undefined
+    const timer = setTimeout(endExpiredSession, Math.max(session.expiresAt - Date.now(), 0))
+    return () => clearTimeout(timer)
+  }, [session, endExpiredSession])
 
   const confirmLogout = () => {
     logout()
@@ -73,7 +191,7 @@ function Dashboard() {
             <span className="dashboard__avatar">
               <img src={accountIcon} alt="" width="17" height="17" />
             </span>
-            {employeeName}
+            {data?.employeeName ?? session?.employeeName}
             <img src={chevronIcon} alt="" width="16" height="16" />
           </button>
         </div>
@@ -111,74 +229,20 @@ function Dashboard() {
             <p>Your tasks, requests, and recent account activity.</p>
           </div>
 
-          <section className="dashboard__welcome">
-            <img
-              src={brandArcs}
-              alt=""
-              className="dashboard__welcome-arcs"
-              width="310"
-              height="150"
-            />
-            <h2 className="dashboard__welcome-title">Welcome, {employeeName}</h2>
-            <dl className="dashboard__details">
-              <div className="dashboard__detail dashboard__detail--department">
-                <dt>Department</dt>
-                <dd>{department}</dd>
-              </div>
-              <span className="dashboard__details-divider" aria-hidden="true" />
-              <div className="dashboard__detail">
-                <dt>Role</dt>
-                <dd>{role}</dd>
-              </div>
-              <span className="dashboard__details-divider" aria-hidden="true" />
-              <div className="dashboard__detail">
-                <dt>Last login</dt>
-                <dd>{lastLogin}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="dashboard__summary" aria-label="Work summary">
-            <div className="dashboard__stat">
-              <div>
-                <p className="dashboard__stat-label">Total Tasks</p>
-                <p className="dashboard__stat-value">{totalTasks}</p>
-              </div>
-              <span className="dashboard__stat-icon dashboard__stat-icon--tasks">
-                <img src={tasksIcon} alt="" width="23" height="23" />
-              </span>
+          {status === 'loading' && (
+            <p className="dashboard__status" role="status">
+              Loading your dashboard…
+            </p>
+          )}
+          {status === 'error' && (
+            <div className="dashboard__status dashboard__status--error" role="alert">
+              <p>{loadError}</p>
+              <button type="button" className="dashboard__retry" onClick={retryLoad}>
+                Try again
+              </button>
             </div>
-            <div className="dashboard__stat">
-              <div>
-                <p className="dashboard__stat-label">Pending Requests</p>
-                <p className="dashboard__stat-value">{pendingRequests}</p>
-              </div>
-              <span className="dashboard__stat-icon dashboard__stat-icon--pending">
-                <img src={pendingIcon} alt="" width="23" height="23" />
-              </span>
-            </div>
-          </section>
-
-          <section className="dashboard__activity">
-            <h2 className="dashboard__activity-title">Recent Activity</h2>
-            <ul className="dashboard__activity-list">
-              {recentActivities.map((activity) => {
-                const type = getActivityType(activity.description)
-                return (
-                  <li
-                    key={`${activity.timestamp}-${activity.description}`}
-                    className="dashboard__activity-item"
-                  >
-                    <span className={`dashboard__activity-icon dashboard__activity-icon--${type}`}>
-                      <img src={ACTIVITY_ICONS[type]} alt="" width="16" height="16" />
-                    </span>
-                    <span className="dashboard__activity-text">{activity.description}</span>
-                    <time className="dashboard__activity-time">{activity.timestamp}</time>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
+          )}
+          {status === 'ready' && <DashboardContent data={data} />}
         </main>
       </div>
 

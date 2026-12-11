@@ -1,10 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
-import { getCurrentUser } from './auth.js'
+import { getSession } from './auth.js'
 
 function ProtectedRoute({ children }) {
-  return getCurrentUser() ? children : <Navigate to="/" replace />
+  return getSession() ? children : <Navigate to="/" replace />
 }
 
 function App() {

@@ -1,33 +1,44 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import logo from '../assets/bankunited-logo.jpg'
 import { login, logout } from '../auth.js'
 import './Login.css'
 
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  // A redirect from an expired session passes its message in the route state.
+  const [error, setError] = useState(location.state?.message ?? '')
+  const [submitting, setSubmitting] = useState(false)
 
   // The login page always asks for credentials: reaching it ends any session.
   useEffect(() => {
     logout()
   }, [])
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
+    if (submitting) return
     if (!username.trim() || !password) {
       setError('Please enter your username and password.')
       return
     }
     setError('')
+    setSubmitting(true)
 
-    if (login(username.trim(), password)) {
+    try {
+      await login(username.trim(), password)
       navigate('/dashboard', { replace: true })
-    } else {
+    } catch (err) {
       setPassword('')
-      setError('Invalid credentials. Please check your username and password.')
+      setError(
+        err.status === 401
+          ? 'Invalid credentials. Please check your username and password.'
+          : err.message,
+      )
+      setSubmitting(false)
     }
   }
 
@@ -102,8 +113,12 @@ function Login() {
           </div>
 
           <div className="login__actions">
-            <button type="submit" className="login__button login__button--primary">
-              Sign In
+            <button
+              type="submit"
+              className="login__button login__button--primary"
+              disabled={submitting}
+            >
+              {submitting ? 'Signing in…' : 'Sign In'}
             </button>
 
             <div className="login__divider" role="separator">
