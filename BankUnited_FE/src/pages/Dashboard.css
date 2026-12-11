@@ -11,24 +11,91 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 32px;
+  height: 76px;
+  padding: 0 24px;
   background: var(--color-bg);
-  border-bottom: 1px solid var(--color-divider);
+  border-bottom: 1px solid #dfe8ef;
+}
+
+.dashboard__brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .dashboard__logo {
   display: block;
+  width: 66px;
+  height: 43.58px;
   object-fit: contain;
 }
 
-.dashboard__user {
-  font-size: 14px;
-  color: var(--color-text-body);
+.dashboard__brand-divider {
+  width: 1px;
+  height: 24px;
+  background: #dfe8ef;
 }
 
-.dashboard__user strong {
+.dashboard__brand-name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #455e71;
+  white-space: nowrap;
+}
+
+.dashboard__account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dashboard__icon-button,
+.dashboard__profile-menu {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  border: 1px solid #dfe8ef;
+  border-radius: 9px;
+  background: var(--color-bg);
+  cursor: pointer;
+}
+
+.dashboard__icon-button {
+  justify-content: center;
+  width: 42px;
+  padding: 0;
+}
+
+.dashboard__profile-menu {
+  gap: 9px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
   color: var(--color-text-heading);
-  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dashboard__icon-button:hover,
+.dashboard__profile-menu:hover {
+  background: #f1f7fb;
+}
+
+.dashboard__icon-button:focus-visible,
+.dashboard__profile-menu:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 147, 208, 0.35);
+}
+
+.dashboard__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e6f3fb;
 }
 
 /* Body: sidebar + main */
@@ -291,6 +358,19 @@
   border-top: 1px solid #e6edf2;
 }
 
+.dashboard__activity-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard__activity-time {
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: #455e71;
+  white-space: nowrap;
+}
+
 .dashboard__activity-icon {
   display: flex;
   align-items: center;
@@ -345,7 +425,17 @@
     padding-inline: 16px;
   }
 
+  .dashboard__brand-divider,
+  .dashboard__brand-name {
+    display: none;
+  }
+
   .dashboard__summary {
     grid-template-columns: 1fr;
+  }
+
+  .dashboard__details {
+    flex-wrap: wrap;
+    row-gap: 12px;
   }
 }

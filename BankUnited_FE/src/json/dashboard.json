@@ -1,16 +1,50 @@
 {
-  "employee": {
-    "name": "John Smith",
+    "employeeName": "John Smith",
     "department": "Retail Banking",
-    "role": "Business Analyst"
-  },
-  "summary": {
-    "totalTasks": 24,
-    "pendingRequests": 5
-  },
-  "recentActivity": [
-    { "id": 1, "type": "success", "text": "Logged in successfully" },
-    { "id": 2, "type": "profile", "text": "Profile viewed" },
-    { "id": 3, "type": "clock", "text": "Last access: 07-Dec-2026" }
-  ]
+    "role": "Business Analyst",
+    "lastLogin": "10-Dec-2026 10:41 AM",
+    "totalTasks": 12,
+    "pendingRequests": 3,
+    "recentActivities": [
+        {
+            "description": "Profile updated",
+            "timestamp": "10-Dec-2026 10:43 AM"
+        },
+        {
+            "description": "Profile updated",
+            "timestamp": "10-Dec-2026 10:42 AM"
+        },
+        {
+            "description": "Logged in successfully",
+            "timestamp": "10-Dec-2026 10:41 AM"
+        },
+        {
+            "description": "Logged in successfully",
+            "timestamp": "10-Dec-2026 10:32 AM"
+        },
+        {
+            "description": "Logged in successfully",
+            "timestamp": "10-Dec-2026 10:20 AM"
+        },
+        {
+            "description": "Profile updated",
+            "timestamp": "10-Dec-2026 10:19 AM"
+        },
+        {
+            "description": "Logged in successfully",
+            "timestamp": "10-Dec-2026 10:13 AM"
+        },
+        {
+            "description": "Logged in successfully",
+            "timestamp": "10-Dec-2026 09:48 AM"
+        },
+        {
+            "description": "Profile updated",
+            "timestamp": "07-Dec-2026 10:45 AM"
+        },
+        {
+            "description": "Task assigned",
+            "timestamp": "07-Dec-2026 10:40 AM"
+        }
+    ]
 }
