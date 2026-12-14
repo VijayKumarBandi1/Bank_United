@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
-import { getProfile, updateProfile } from '../mocks/profileApi.js'
+import { SessionExpiredError } from '../api.js'
+import { getProfile, updateProfile } from '../profileApi.js'
 import { PROFILE_FIELDS } from '../profileFields.js'
 import './Profile.css'
 
@@ -25,7 +26,8 @@ function validate(values) {
 
 function EditProfile() {
   const navigate = useNavigate()
-  const { setDisplayName } = useOutletContext()
+  const { endExpiredSession, setDisplayName } = useOutletContext()
+  const [original, setOriginal] = useState(null)
   const [values, setValues] = useState(null)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('loading')
@@ -34,13 +36,18 @@ function EditProfile() {
   const loadProfile = useCallback(async () => {
     try {
       const profile = await getProfile()
+      setOriginal(profile)
       setValues(Object.fromEntries(PROFILE_FIELDS.map(({ key }) => [key, profile[key] ?? ''])))
       setStatus('ready')
     } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        endExpiredSession()
+        return
+      }
       setMessage(err.message || 'Unable to load your profile.')
       setStatus('error')
     }
-  }, [])
+  }, [endExpiredSession])
 
   useEffect(() => {
     loadProfile()
@@ -68,10 +75,16 @@ function EditProfile() {
       const trimmed = Object.fromEntries(
         Object.entries(values).map(([key, value]) => [key, value.trim()]),
       )
-      const saved = await updateProfile(trimmed)
-      setDisplayName(saved.employeeName)
-      navigate('/profile', { state: { saved: true } })
+      await updateProfile({ ...original, ...trimmed })
+      // On success, read the profile back so the page shows what the server stored.
+      const profile = await getProfile()
+      setDisplayName(profile.employeeName)
+      navigate('/profile', { state: { saved: true, profile } })
     } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        endExpiredSession()
+        return
+      }
       setMessage(err.message || 'Unable to save your changes. Please try again.')
       setStatus('ready')
     }

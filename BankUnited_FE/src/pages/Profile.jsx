@@ -1,29 +1,39 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { getProfile } from '../mocks/profileApi.js'
+import { Link, useLocation, useOutletContext } from 'react-router-dom'
+import { SessionExpiredError } from '../api.js'
+import { getProfile } from '../profileApi.js'
 import { PROFILE_FIELDS } from '../profileFields.js'
 import './Profile.css'
 
 function Profile() {
   const location = useLocation()
-  const [profile, setProfile] = useState(null)
-  const [status, setStatus] = useState('loading')
+  const { endExpiredSession, setDisplayName } = useOutletContext()
+  // Coming from Edit Profile, the freshly fetched profile arrives in the route state.
+  const [initialProfile] = useState(() => location.state?.profile ?? null)
+  const [profile, setProfile] = useState(initialProfile)
+  const [status, setStatus] = useState(initialProfile ? 'ready' : 'loading')
   const [loadError, setLoadError] = useState('')
   const justSaved = Boolean(location.state?.saved)
 
   const loadProfile = useCallback(async () => {
     try {
-      setProfile(await getProfile())
+      const data = await getProfile()
+      setProfile(data)
+      setDisplayName(data.employeeName)
       setStatus('ready')
     } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        endExpiredSession()
+        return
+      }
       setLoadError(err.message || 'Unable to load your profile.')
       setStatus('error')
     }
-  }, [])
+  }, [endExpiredSession, setDisplayName])
 
   useEffect(() => {
-    loadProfile()
-  }, [loadProfile])
+    if (!initialProfile) loadProfile()
+  }, [initialProfile, loadProfile])
 
   const retryLoad = () => {
     setStatus('loading')
