@@ -1,0 +1,7 @@
+com\example\bankunited\service\impl\DashboardServiceImplTest.class
+com\example\bankunited\repository\SeedDataRepositoryTest.class
+com\example\bankunited\BankunitedApplicationTests.class
+com\example\bankunited\service\impl\ProfileServiceImplTest.class
+com\example\bankunited\service\impl\AuthServiceImplTest.class
+com\example\bankunited\PortalApiIntegrationTest.class
+com\example\bankunited\security\JwtServiceTest.class
